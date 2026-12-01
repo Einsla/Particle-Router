@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <radialGradient id="bg" cx="35%" cy="25%" r="85%"><stop offset="0" stop-color="#1d2740"/><stop offset="1" stop-color="#0b0f17"/></radialGradient>
+    <radialGradient id="fld" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#9a76ff" stop-opacity=".05"/><stop offset="1" stop-color="#9a76ff" stop-opacity=".35"/></radialGradient>
+    <radialGradient id="pt" cx="35%" cy="30%" r="70%"><stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="#ff8a8a"/><stop offset="1" stop-color="#c23b3b"/></radialGradient>
+    <linearGradient id="tr" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#ff6b6b" stop-opacity=".25"/><stop offset="1" stop-color="#ff6b6b"/></linearGradient>
+    <filter id="gl" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="url(#bg)"/>
+  <!-- magnetic field region -->
+  <circle cx="30" cy="36" r="17" fill="url(#fld)" stroke="#9a76ff" stroke-width="2"/>
+  <g fill="#b9a2ff"><circle cx="24" cy="30" r="1.6"/><circle cx="36" cy="30" r="1.6"/><circle cx="24" cy="42" r="1.6"/><circle cx="36" cy="42" r="1.6"/></g>
+  <!-- goal ring -->
+  <circle cx="51" cy="13" r="7" fill="none" stroke="#ffd65a" stroke-width="2.5"/>
+  <!-- the particle's path: straight in, curved by the field, out to the goal -->
+  <path d="M5 50 C22 50 37 44 46.5 18" fill="none" stroke="url(#tr)" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" filter="url(#gl)"/>
+  <circle cx="47" cy="17" r="5" fill="url(#pt)" filter="url(#gl)"/>
+</svg>
