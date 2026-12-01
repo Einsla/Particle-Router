@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Particle Router</title>
+<style>
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:#0b1018 url(assets/background.svg?v=2026-12-01-1000) center/cover fixed;color:#d7dde5;font:14px/1.4 system-ui,Segoe UI,sans-serif;overflow:hidden}
+button{font:inherit;cursor:pointer}
+button:disabled{cursor:default}
+
+/* ---------- screens ---------- */
+.screen{position:fixed;inset:0;display:none;opacity:0;transition:opacity .35s}
+.screen.show{display:flex;opacity:1}
+
+/* loading */
+#loading{flex-direction:column;align-items:center;justify-content:center;gap:16px;background:radial-gradient(circle at 50% 45%,#142031,#080c12 75%)}
+#loading h1{margin:0;font-size:30px;letter-spacing:.04em}
+.atom{width:120px;height:120px;position:relative}
+.atom .core{position:absolute;inset:48px;border-radius:50%;background:radial-gradient(#fff2f2,#ff6b6b 45%,rgba(255,107,107,0) 72%)}
+.atom .orbit{position:absolute;inset:0;border:2px solid rgba(154,118,255,.45);border-radius:50%;animation:spin 1.6s linear infinite}
+.atom .orbit:nth-child(2){inset:14px;border-color:rgba(60,200,200,.45);animation-duration:1.1s;animation-direction:reverse}
+.atom .orbit::after{content:'';position:absolute;top:-6px;left:calc(50% - 6px);width:12px;height:12px;border-radius:50%;background:#4fc3f7;box-shadow:0 0 12px #4fc3f7}
+.atom .orbit:nth-child(2)::after{background:#ffd65a;box-shadow:0 0 12px #ffd65a}
+@keyframes spin{to{transform:rotate(360deg)}}
+.track{width:260px;height:6px;border-radius:3px;background:#1f2937;overflow:hidden}
+#bar{height:100%;width:0;background:linear-gradient(90deg,#4fc3f7,#9a76ff,#ff6b6b);transition:width .15s}
+#loading small{color:#8b98a9}
+#loadmsg{display:none;max-width:460px;text-align:center;color:#ffb4a8;margin:4px 0 0}
+#loadmsg small{color:#8b98a9}
+#pickLevels{display:none;background:#2f5f9e;color:#fff;border:0;border-radius:8px;padding:8px 16px}
+
+/* home */
+#home{flex-direction:column;align-items:center;overflow-y:auto;padding:48px 24px;background:rgba(8,12,18,.55)}
+#home h1{font-size:40px;margin:0 0 6px;letter-spacing:.03em}
+#home header{text-align:center}
+#home header p{margin:0 0 32px;color:#9fb0c4}
+#levels{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px;width:min(980px,100%)}
+#home h2.sect{width:min(980px,100%);margin:0 0 12px;font-size:14px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:#8b98a9;border-bottom:1px solid #2a3340;padding-bottom:6px}
+#levels+h2.sect{margin-top:32px}
+#sandboxes{width:min(980px,100%)}
+.card.sbx{width:100%;display:flex;align-items:center;gap:18px;border-color:#3a3460;background:linear-gradient(90deg,rgba(40,32,72,.85),rgba(21,27,36,.85))}
+.card.sbx:hover{border-color:#8f7bff}
+.card.sbx .num{color:#b9a8ff;font-size:36px}
+.card.sbx .ttl{margin:0 0 4px}
+.card.sbx .sub{color:#9fb0c4;font-size:13px}
+.card{position:relative;text-align:left;padding:18px;border-radius:14px;border:1px solid #2a3340;background:rgba(21,27,36,.85);color:#d7dde5;transition:transform .15s,border-color .15s}
+.card:hover{transform:translateY(-3px);border-color:#4a86d4}
+.card .num{font-size:30px;font-weight:700;color:#4fc3f7;line-height:1}
+.card .ttl{font-size:17px;font-weight:600;margin:8px 0 12px}
+.card .parts{display:flex;gap:6px;min-height:28px;align-items:center;color:#8b98a9;font-size:12px}
+.card .parts img{width:28px;height:28px}
+.card .tick{position:absolute;top:14px;right:16px;width:26px;height:26px;border-radius:50%;background:#1f6f3f;color:#fff;display:grid;place-items:center;font-weight:700}
+.card.done{border-color:#2f7d4f}
+#guide{width:min(980px,100%);margin-top:28px;background:rgba(21,27,36,.85);border:1px solid #2a3340;border-radius:12px;padding:12px 16px}
+#guide summary{cursor:pointer;font-weight:600}
+#legend{font-size:13px;color:#9fb0c4;margin-top:10px}
+#legend code{color:#c9d6e6}
+
+/* game: the scene fills the whole window */
+#game{background:#0b1018}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#msg{position:absolute;left:50%;top:16px;transform:translateX(-50%);padding:8px 18px;border-radius:20px;font-weight:600;display:none;max-width:60%;text-align:center;z-index:2}
+#msg.win{display:block;background:#1f6f3f;color:#fff}
+#msg.fail{display:block;background:#7a2b2b;color:#fff}
+#msg.end{display:block;background:#2a3446;color:#fff}
+
+/* icon buttons: coloured; hovering dims the button and shows its name */
+.ibtn{position:relative;width:42px;height:42px;border:0;border-radius:12px;display:grid;place-items:center;color:#fff;box-shadow:0 3px 10px rgba(0,0,0,.4);transition:filter .15s,opacity .15s}
+.ibtn svg{width:22px;height:22px}
+.ibtn:hover:not(:disabled){filter:brightness(.65)}
+.ibtn:disabled{opacity:.35}
+.ibtn .lbl{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(100% + 8px);white-space:nowrap;font-size:12px;font-weight:600;padding:3px 8px;border-radius:6px;background:rgba(13,17,23,.9);opacity:0;pointer-events:none;transition:opacity .15s}
+.ibtn:hover .lbl{opacity:1}
+.tl .ibtn .lbl{bottom:auto;top:calc(100% + 8px);left:0;transform:none}
+.c-home{background:#3b78d8}.c-run{background:#2e9d5b}.c-del{background:#c0453f}.c-reset{background:#d08a2a}.c-speed{background:#7d5bd6}
+.tl{position:absolute;left:14px;top:14px;z-index:2;display:flex;gap:10px;align-items:flex-start;max-width:52%}
+#info{background:rgba(13,17,23,.6);border-radius:10px;padding:6px 10px;font-size:12px;color:#9fb0c4;pointer-events:none;transition:opacity .3s}
+#info b{display:block;color:#d7dde5;font-size:14px}
+.running #info{opacity:.3}
+/* mission checklist */
+#objs{margin-top:6px;display:flex;flex-direction:column;gap:3px;pointer-events:none}
+#objs .obj{display:flex;align-items:center;gap:6px;background:rgba(13,17,23,.66);border-radius:8px;padding:3px 8px 3px 4px;font-size:12px;color:#c9d6e6;width:max-content;max-width:100%}
+#objs img{width:20px;height:20px}
+#objs .band{display:inline-block;width:46px;height:10px;border-radius:3px;border:1px solid rgba(255,255,255,.6)}
+#objs small{font-size:11px;color:#dfe6ef}
+#objs .ok{width:16px;height:16px;border-radius:50%;border:1.5px solid #5c6b7d;color:transparent;font-size:11px;display:grid;place-items:center;flex:none}
+#objs .obj.done{color:#b9f0cd}
+#objs .obj.done .ok{background:#2ea043;border-color:#2ea043;color:#fff}
+.bl{position:absolute;left:14px;bottom:14px;z-index:2;display:flex;gap:10px;align-items:center}
+.bl .sep{width:1px;height:28px;background:#384455;margin:0 2px}
+.c-speed .v{font-weight:700;font-size:13px}
+
+/* right side: equipment column, then the settings panel at the screen edge.
+   Opening the panel widens it, which pushes the equipment column to the left. */
+#side{position:absolute;top:0;right:0;bottom:0;display:flex;z-index:3;pointer-events:none}
+#equip{width:106px;padding:14px;display:flex;flex-direction:column;gap:10px;pointer-events:auto;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#384455 transparent}
+#equip>:first-child{margin-top:auto}#equip>:last-child{margin-bottom:auto} /* centred when it fits, scrolls from the top when it does not */
+#equip::-webkit-scrollbar{width:6px}#equip::-webkit-scrollbar-thumb{background:#384455;border-radius:3px}
+.tile{position:relative;flex:none;width:78px;height:78px;border-radius:12px;border:2px solid #384455;background:rgba(21,27,36,.9);display:grid;place-items:center;padding:0;transition:filter .15s,border-color .15s}
+.tile img{width:52px;height:52px}
+.tile .cnt{position:absolute;right:5px;bottom:3px;font-size:12px;font-weight:700;color:#d7dde5}
+.tile:hover:not(:disabled){filter:brightness(.65);border-color:#4a86d4}
+.tile:disabled{opacity:.35}
+.tile .lbl{position:absolute;right:calc(100% + 10px);top:50%;transform:translateY(-50%);white-space:nowrap;font-size:12px;font-weight:600;padding:3px 8px;border-radius:6px;background:rgba(13,17,23,.9);opacity:0;pointer-events:none;transition:opacity .15s}
+.tile .lbl{display:none}
+/* the tile's name floats outside the scrolling column, so it is not clipped */
+#tilelbl{position:fixed;z-index:5;transform:translate(-100%,-50%);white-space:nowrap;font-size:12px;font-weight:600;padding:3px 8px;border-radius:6px;background:rgba(13,17,23,.9);pointer-events:none;opacity:0;transition:opacity .15s}
+#tilelbl.show{opacity:1}
+#equip .none{font-size:12px;color:#8b98a9;text-align:center}
+#panel{position:relative;width:0;overflow:hidden;background:rgba(17,23,32,.95);border-left:1px solid #2a3340;transition:width .28s ease;pointer-events:auto}
+#panel.open{width:280px}
+#pbody{width:280px;height:100%;padding:16px;overflow-y:auto}
+#pclose{position:absolute;top:10px;right:10px;width:28px;height:28px;border-radius:8px;border:1px solid #384455;background:#1f2937;color:#d7dde5}
+#pclose:hover{filter:brightness(.7)}
+.ph{display:flex;align-items:center;gap:10px;margin:0 30px 8px 0}
+.ph img{width:36px;height:36px}
+.ph h2{font-size:16px;margin:0}
+.desc{font-size:12.5px;color:#9fb0c4;margin:0 0 12px}
+#props .row{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+#props .row button{flex:1;background:#1f2937;color:#d7dde5;border:1px solid #384455;border-radius:6px;padding:6px 8px}
+#props .row button.on{background:#2f5f9e;border-color:#4a86d4}
+#props .row button:hover:not(:disabled){filter:brightness(.75)}
+.sl{display:block;margin:10px 0}
+.sl span{display:flex;justify-content:space-between;font-size:12px;color:#9fb0c4}
+.sl input{width:100%}
+/* win cinematic overlay and pop-up */
+#fx{position:fixed;inset:0;width:100%;height:100%;display:none;z-index:8;cursor:pointer}
+#win{position:fixed;inset:0;display:none;align-items:center;justify-content:center;z-index:9;background:rgba(5,8,12,.35)}
+#win.show{display:flex}
+#win .box{width:min(420px,90vw);background:rgba(21,27,36,.96);border:1px solid #2a3340;border-radius:16px;padding:22px;box-shadow:0 20px 60px rgba(0,0,0,.6);animation:pop .25s ease}
+@keyframes pop{from{transform:scale(.9);opacity:0}}
+#win h2{margin:0 0 6px;font-size:22px}
+#wsub{color:#9fb0c4;margin:0 0 18px}
+.wb{display:grid;grid-template-columns:3fr 7fr;gap:12px} /* home : next = 3 : 7 */
+.wb button{height:52px;border:0;border-radius:12px;color:#fff;display:grid;place-items:center;transition:filter .15s}
+.wb button:hover{filter:brightness(.65)}
+.wb svg{width:26px;height:26px}
+/* nuclide notation: mass number A over charge number Z, left of the symbol */
+.nuc{display:inline-flex;align-items:center;vertical-align:middle;line-height:1}
+.nuc .az{display:inline-flex;flex-direction:column;align-items:flex-end;font-size:.6em;margin-right:1px;line-height:1.05}
+</style>
+</head>
+<body>
+<!-- loading -->
+<div id="loading" class="screen show">
+  <div class="atom"><div class="orbit"></div><div class="orbit"></div><div class="core"></div></div>
+  <h1>Particle Router</h1>
+  <div class="track"><div id="bar"></div></div>
+  <small>Loading parts&hellip;</small>
+  <p id="loadmsg"></p>
+  <button id="pickLevels">Choose levels.json&hellip;</button>
+  <input id="levelsFile" type="file" accept=".json,application/json" hidden>
+</div>
+
+<!-- home: level select -->
+<div id="home" class="screen">
+  <header><h1>Particle Router</h1><p>Guide an electron, proton or neutron to the goal with fields, accelerators and converters.</p></header>
+  <h2 class="sect">Levels</h2>
+  <div id="levels"></div>
+  <h2 class="sect">Sandbox</h2>
+  <div id="sandboxes"></div>
+  <details id="guide"><summary>How the physics works</summary>
+    <div id="legend">
+      Particles are written as <span class="nuc"><span class="az"><span>A</span><span>Z</span></span>X</span>: A is the mass number and Z the charge number. Electron <span class="nuc"><span class="az"><span>0</span><span>&minus;1</span></span>e</span>, proton <span class="nuc"><span class="az"><span>1</span><span>1</span></span>p</span>, neutron <span class="nuc"><span class="az"><span>1</span><span>0</span></span>n</span>, In the game the masses are e:p:n = 1:6:7 (a neutron = proton + electron).<br>
+      <code>B-field</code> (circle): uniform inside, force q&middot;v&times;B. Charged paths become arcs of radius r = m&middot;v / (|q|&middot;B); speed is unchanged. A particle entering along a diameter turns by 2&middot;atan(R / r).<br>
+      <code>E-field</code> (parallel plates): uniform field from the + plate to the &minus; plate. Force q&middot;E, so a = qE/m. The plates absorb particles; the gap is fixed and the length is adjustable.<br>
+      <code>Cathode</code> rings are negative (&minus;): they speed up protons and slow down electrons along their motion. <code>Anode</code> rings are positive (+): they speed up electrons and slow down protons. Neutrons are not affected. A particle slowed to a stop is caught.<br>
+      <code>Ion trap</code>: a positive core with a circular detection region. Electrons are pulled in and lose energy; once their total energy drops below zero they are trapped. Protons are pushed away, neutrons are unaffected.<br>
+      <code>Solar cell</code>: a crystal of atoms that keeps making electron&ndash;hole pairs (there is no limit), which drift around inside it. An electron that touches a hole: both vanish and light comes out. This is an ideal crystal, so no energy is lost as heat: <b>light energy = band gap + the electron's kinetic energy</b>. A faster electron therefore gives bluer light (in the game, an electron at 300&nbsp;px/s carries 1&nbsp;eV; very fast ones give invisible ultraviolet). A proton that touches an electron absorbs it and becomes a neutron. A charged particle brings a few charge carriers in with it and loses one every second it stays inside (watch the small meter); with none left it is used up. Everything happens the same way every run.<br>
+
+      <code>Decay region</code> (circle): a neutron that enters splits into a proton and an electron (charge in = charge out: 0 = (+1) + (&minus;1)). The proton keeps going with the neutron's velocity. The electron is always thrown out sideways (to the neutron's left or right &ndash; you choose) at speed u in the neutron's own frame. In the lab it moves at the neutron's velocity plus that, so it always bends, by tan&nbsp;&theta; = u / v: the bend depends only on the neutron's speed (about 34&deg; at 150&nbsp;px/s, 22&deg; at 250, 14&deg; at 400). The dashed line shows where it will go. (The proton's small sideways recoil is exaggerated so you can see it.)<br>
+
+      Several particles can be on the board at once. The ones that can win are drawn bright; extra ones are drawn faded and never decide the result.<br>
+      <code>Converter</code>: <i>a fictional part, not real physics.</i> It simply switches the particle to another type; momentum is kept, so speed changes with mass.<br>
+
+      <code>Missions</code>: a level can have several objectives, shown as a checklist at the top left. Each one is ticked as soon as it is done and stays ticked; the level is won when all are ticked. It is lost if time runs out, or if no particles are left while something is still unticked. Particles that fly off the board are simply removed.<br>
+      <code>Light</code> (<span class="nuc"><span class="az"><span>0</span><span>0</span></span>&gamma;</span>, a photon): no charge, so fields do not bend it. It flies straight at a constant speed and walls absorb it. Its energy E in eV and wavelength &lambda; in nm are linked by &lambda; = 1240 / E. We see 400&ndash;750 nm: violet is short, red is long.<br>
+      <code>Ideal LED</code>: an electron that enters switches it on. Ideal means no energy is lost as heat, so the glow colour depends on band gap + the electron's kinetic energy: a faster electron gives bluer light. The LED shows light; it does not send a beam.<br>
+      <code>LED colour</code>: when a level wants a certain colour, a small colour strip beside the LED shows the wanted band, and the checklist gives it in nm. After the LED lights, a pointer shows where its glow landed.
+      <code>Photo plate</code> (the photoelectric effect): each metal has a work function &phi;, the least energy needed to free an electron. Threshold frequency f<sub>0</sub> = &phi; / h, threshold wavelength &lambda;<sub>0</sub> = 1240 / &phi;. Caesium 2.1 eV, sodium 2.3 eV, zinc 4.3 eV. Light below the threshold frequency ejects nothing, however bright. Above it, the extra energy becomes the electron's speed: KE = E &minus; &phi;. The electron leaves the lit face, straight out.<br>
+      <code>Orbit chamber</code> (a mission object): there is a little drag inside, and you add a B-field over it so the particle circles. The counter adds up how far the particle turns; N turns = N &times; 360&deg;. The time for one turn is T = 2&pi;m / (|q|B), whatever the speed.<br>
+      <code>Walls and tunnelling</code>: tiny particles also behave like waves, and waves can leak through a thin wall. Every wall has a height V<sub>0</sub>; ordinary walls are high (50 eV) and thick, so they simply absorb particles. Only the motion straight into the wall's thinner side counts. With less energy than V<sub>0</sub>, a particle gets through only if the wall is thinner than its leak distance L, which is longer for lighter particles: an electron can tunnel where a proton is stopped. A wall glows when the next particle can get through.
+      Grey blocks (walls) absorb particles, unless they are thin enough to tunnel through.
+    </div>
+  </details>
+</div>
+
+<!-- level page -->
+<div id="game" class="screen">
+  <canvas id="cv"></canvas>
+    <div id="msg"></div>
+    <div class="tl">
+      <button id="homeBtn" class="ibtn c-home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 12 3l9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg><span class="lbl">Levels</span></button>
+      <div><div id="info"><b id="lvlname"></b><span id="lvlbrief"></span></div><div id="objs"></div></div>
+    </div>
+    <div class="bl">
+      <button id="run" class="ibtn c-run"></button>
+      <button id="del" class="ibtn c-del"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg><span class="lbl">Uninstall equipment</span></button>
+      <button id="reset" class="ibtn c-reset"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v5h5"/></svg><span class="lbl">Reset</span></button>
+      <span class="sep"></span>
+      <button id="speed" class="ibtn c-speed"><span class="v">1&times;</span><span class="lbl">Simulation speed</span></button>
+    </div>
+  <canvas id="fx"></canvas>
+  <div id="win"><div class="box">
+    <h2 id="wtitle">Level complete!</h2><p id="wsub"></p>
+    <div class="wb">
+      <button id="wHome" class="c-home" title="Levels"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 12 3l9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg></button>
+      <button id="wNext" class="c-run" title="Next level"></button>
+    </div>
+  </div></div>
+  <div id="tilelbl"></div>
+  <div id="side">
+    <nav id="equip"></nav>
+    <aside id="panel"><div id="pbody"><button id="pclose" title="Close">&times;</button><div id="props"></div></div></aside>
+  </div>
+</div>
+<script src="js/engine.js?v=2026-12-01-1000"></script>
+<script>
+/* The Sandbox lives here, not in levels.json: it is free play (unlimited parts, no goal, no time limit),
+   always shown last on the home screen. levels.json and the level editor hold only the real levels. */
+const SANDBOX_LEVEL={
+  id:'sandbox',name:'Sandbox',sandbox:true,
+  brief:'Free play: unlimited parts, no goal and no time limit. Drag the source. Click the source to set the particle and speed, then drag the handle at the tip of its arrow to aim it.',
+  source:{x:100,y:300,ang:0,speed:300,type:'p'},
+  missions:[],fixed:[],limits:{}
+};
+</script>
+<script src="js/game.js?v=2026-12-01-1000"></script>
+</body>
+</html>

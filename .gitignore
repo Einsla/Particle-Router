@@ -1,0 +1,11 @@
+# Only the game goes to GitHub. These stay on your computer.
+
+# level editor (it saves levels.json locally; upload the saved levels.json instead)
+editor.html
+js/editor.js
+
+# art tool, backups and old files
+tools/
+backups/
+_safe_to_delete/
+__pycache__/

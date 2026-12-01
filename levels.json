@@ -1,0 +1,746 @@
+{
+  "format": "particle-router-levels",
+  "version": 1,
+  "levels": [
+    {
+      "id": "first-turn",
+      "name": "First turn",
+      "brief": "A magnetic field (B) turns a moving charge. Place one so the proton curves up into the goal.",
+      "source": {
+        "x": 100,
+        "y": 480,
+        "ang": 0,
+        "speed": 200,
+        "type": "p"
+      },
+      "goal": {
+        "x": 480,
+        "y": 150,
+        "r": 32,
+        "need": "p"
+      },
+      "fixed": [],
+      "limits": {
+        "B": 1
+      }
+    },
+    {
+      "id": "bend-it",
+      "name": "Bend it",
+      "brief": "Steer the proton to the goal. A magnetic field only turns it: pick in/out of page, size and strength.",
+      "source": {
+        "x": 80,
+        "y": 500,
+        "ang": 0,
+        "speed": 200,
+        "type": "p"
+      },
+      "goal": {
+        "x": 800,
+        "y": 150,
+        "r": 30,
+        "need": "p"
+      },
+      "fixed": [],
+      "limits": {
+        "B": 1
+      }
+    },
+    {
+      "id": "opposite-charge",
+      "name": "Opposite charge",
+      "brief": "An electron {e} has the opposite charge, so the same field turns it the other way. It is also much lighter, so it turns far more sharply: try a weak field.",
+      "source": {
+        "x": 100,
+        "y": 140,
+        "ang": 0,
+        "speed": 240,
+        "type": "e"
+      },
+      "goal": {
+        "x": 560,
+        "y": 470,
+        "r": 32,
+        "need": "e"
+      },
+      "fixed": [],
+      "limits": {
+        "B": 1
+      }
+    },
+    {
+      "id": "over-the-wall",
+      "name": "Over the wall",
+      "brief": "A wall blocks the straight path. Use two fields: one to turn up, one to turn back.",
+      "source": {
+        "x": 80,
+        "y": 330,
+        "ang": 0,
+        "speed": 220,
+        "type": "p"
+      },
+      "goal": {
+        "x": 870,
+        "y": 80,
+        "r": 30,
+        "need": "p"
+      },
+      "fixed": [
+        {
+          "type": "W",
+          "x": 520,
+          "y": 360,
+          "w": 30,
+          "h": 480
+        }
+      ],
+      "limits": {
+        "B": 2
+      }
+    },
+    {
+      "id": "plates",
+      "name": "Plates",
+      "brief": "An electric field (E) between two charged plates pushes a charge sideways all the time, so its path bends into a curve. Guide the proton between the plates.",
+      "source": {
+        "x": 80,
+        "y": 200,
+        "ang": 0,
+        "speed": 260,
+        "type": "p"
+      },
+      "goal": {
+        "x": 870,
+        "y": 360,
+        "r": 32,
+        "need": "p"
+      },
+      "fixed": [],
+      "limits": {
+        "E": 1
+      }
+    },
+    {
+      "id": "speed-check",
+      "name": "Speed check",
+      "brief": "The goal only counts the proton at speed 200 or more. A cathode ring (−) speeds up positive particles along their path.",
+      "source": {
+        "x": 80,
+        "y": 300,
+        "ang": 0,
+        "speed": 100,
+        "type": "p"
+      },
+      "goal": {
+        "x": 860,
+        "y": 300,
+        "r": 30,
+        "need": "p",
+        "minSpeed": 200
+      },
+      "fixed": [],
+      "limits": {
+        "C": 1
+      }
+    },
+    {
+      "id": "electron-boost",
+      "name": "Electron boost",
+      "brief": "Now an electron needs speed 350. Which ring speeds up a negative particle: the cathode (−) or the anode (+)?",
+      "source": {
+        "x": 80,
+        "y": 300,
+        "ang": 0,
+        "speed": 100,
+        "type": "e"
+      },
+      "goal": {
+        "x": 860,
+        "y": 300,
+        "r": 30,
+        "need": "e",
+        "minSpeed": 350
+      },
+      "fixed": [],
+      "limits": {
+        "A": 1,
+        "C": 1
+      }
+    },
+    {
+      "id": "need-for-speed",
+      "name": "Need for speed",
+      "brief": "The proton starts slow, but the goal only counts it at speed 170 or more. Go under the wall, accelerate it, then turn up.",
+      "source": {
+        "x": 80,
+        "y": 520,
+        "ang": 0,
+        "speed": 90,
+        "type": "p"
+      },
+      "goal": {
+        "x": 850,
+        "y": 100,
+        "r": 30,
+        "need": "p",
+        "minSpeed": 170
+      },
+      "fixed": [
+        {
+          "type": "W",
+          "x": 520,
+          "y": 200,
+          "w": 30,
+          "h": 400
+        }
+      ],
+      "limits": {
+        "B": 2,
+        "E": 1,
+        "C": 1
+      }
+    },
+    {
+      "id": "change-of-identity",
+      "name": "Change of identity",
+      "brief": "A neutron {n} has no charge, so fields do nothing to it. The converter turns it into a proton {p}, which a field can steer. (The converter is a made-up machine: in nature particles change by decays.)",
+      "source": {
+        "x": 80,
+        "y": 450,
+        "ang": 0,
+        "speed": 220,
+        "type": "n"
+      },
+      "goal": {
+        "x": 800,
+        "y": 140,
+        "r": 30,
+        "need": "p"
+      },
+      "fixed": [],
+      "limits": {
+        "V": 1,
+        "B": 1
+      }
+    },
+    {
+      "id": "neutral-ground",
+      "name": "Neutral ground",
+      "brief": "A neutron ignores fields and the wall blocks the way. Convert it, steer it over the wall, and reach the goal as a proton.",
+      "source": {
+        "x": 80,
+        "y": 300,
+        "ang": 0,
+        "speed": 220,
+        "type": "n"
+      },
+      "goal": {
+        "x": 830,
+        "y": 300,
+        "r": 30,
+        "need": "p"
+      },
+      "fixed": [
+        {
+          "type": "W",
+          "x": 480,
+          "y": 300,
+          "w": 30,
+          "h": 340
+        }
+      ],
+      "limits": {
+        "V": 1,
+        "B": 2,
+        "E": 1
+      }
+    },
+    {
+      "id": "trap-door",
+      "name": "Trap door",
+      "brief": "Slow electrons are captured by the ion trap, and the corridor is walled in. Neutrons pass through the trap. The goal needs an electron.",
+      "source": {
+        "x": 80,
+        "y": 300,
+        "ang": 0,
+        "speed": 250,
+        "type": "e"
+      },
+      "goal": {
+        "x": 860,
+        "y": 300,
+        "r": 30,
+        "need": "e"
+      },
+      "fixed": [
+        {
+          "type": "W",
+          "x": 480,
+          "y": 165,
+          "w": 240,
+          "h": 130
+        },
+        {
+          "type": "W",
+          "x": 480,
+          "y": 435,
+          "w": 240,
+          "h": 130
+        },
+        {
+          "type": "T",
+          "x": 480,
+          "y": 300,
+          "r": 70
+        }
+      ],
+      "limits": {
+        "V": 2
+      }
+    },
+    {
+      "id": "round-and-round",
+      "name": "Round and round",
+      "brief": "Make a proton circle inside the chamber three times. A charge that flies into a field from outside always curves back out again, but a neutron is not bent at all. Let the neutron get inside the field first, then convert it: the new proton is trapped going round. One turn always takes the same time: T = 2πm / (qB).",
+      "source": {
+        "x": 80,
+        "y": 300,
+        "ang": 0,
+        "speed": 200,
+        "type": "n"
+      },
+      "missions": [
+        {
+          "type": "orbit",
+          "x": 620,
+          "y": 300,
+          "r": 130,
+          "need": "p",
+          "turns": 3,
+          "gamma": 0.15
+        }
+      ],
+      "fixed": [],
+      "limits": {
+        "V": 1,
+        "B": 1
+      }
+    },
+    {
+      "id": "split",
+      "name": "Split",
+      "brief": "In the decay region a neutron splits: {n} → {p} + {e}. The electron is thrown out sideways, so it bends away. Catch the electron.",
+      "source": {
+        "x": 80,
+        "y": 300,
+        "ang": 0,
+        "speed": 220,
+        "type": "n"
+      },
+      "goal": {
+        "x": 820,
+        "y": 110,
+        "r": 30,
+        "need": "e"
+      },
+      "fixed": [],
+      "limits": {
+        "D": 1
+      }
+    },
+    {
+      "id": "both-halves",
+      "name": "Both halves",
+      "brief": "Two goals: one for the proton and one for the electron. A single decay can fill both.",
+      "source": {
+        "x": 80,
+        "y": 300,
+        "ang": 0,
+        "speed": 250,
+        "type": "n"
+      },
+      "missions": [
+        {
+          "type": "reach",
+          "x": 870,
+          "y": 300,
+          "r": 30,
+          "need": "p"
+        },
+        {
+          "type": "reach",
+          "x": 870,
+          "y": 520,
+          "r": 30,
+          "need": "e"
+        }
+      ],
+      "fixed": [],
+      "limits": {
+        "D": 1
+      }
+    },
+    {
+      "id": "charge-eater",
+      "name": "Charge eater",
+      "brief": "The goal needs a neutron, but there is no converter. In the solar cell, a proton that touches an electron absorbs it and becomes a neutron. Pairs keep appearing at a steady rate, so size and place the cell well.",
+      "source": {
+        "x": 80,
+        "y": 300,
+        "ang": 0,
+        "speed": 300,
+        "type": "p"
+      },
+      "goal": {
+        "x": 860,
+        "y": 300,
+        "r": 30,
+        "need": "n"
+      },
+      "fixed": [
+        {
+          "type": "W",
+          "x": 480,
+          "y": 165,
+          "w": 240,
+          "h": 130
+        },
+        {
+          "type": "W",
+          "x": 480,
+          "y": 435,
+          "w": 240,
+          "h": 130
+        }
+      ],
+      "limits": {
+        "R": 1
+      }
+    },
+    {
+      "id": "light-it-up",
+      "name": "Light it up",
+      "brief": "An LED turns an electron into light. Steer the electron into the LED’s legs to switch it on.",
+      "source": {
+        "x": 80,
+        "y": 150,
+        "ang": 0,
+        "speed": 200,
+        "type": "e"
+      },
+      "missions": [
+        {
+          "type": "light_led"
+        }
+      ],
+      "fixed": [
+        {
+          "type": "L",
+          "x": 720,
+          "y": 440,
+          "r": 18,
+          "gap": 2
+        }
+      ],
+      "limits": {
+        "B": 1
+      }
+    },
+    {
+      "id": "colour-match",
+      "name": "Colour match",
+      "brief": "Light energy = band gap + the electron's kinetic energy, and a bigger energy means a shorter (bluer) wavelength: λ = 1240 / E. The LED must glow blue (440–480 nm). Speed the electron up just enough.",
+      "source": {
+        "x": 80,
+        "y": 300,
+        "ang": 0,
+        "speed": 120,
+        "type": "e"
+      },
+      "missions": [
+        {
+          "type": "light_led",
+          "min": 440,
+          "max": 480
+        }
+      ],
+      "fixed": [
+        {
+          "type": "L",
+          "x": 600,
+          "y": 300,
+          "r": 18,
+          "gap": 2
+        }
+      ],
+      "limits": {
+        "A": 1
+      }
+    },
+    {
+      "id": "photoelectric",
+      "name": "Photoelectric effect",
+      "brief": "Light can knock an electron out of a metal. Place a photo plate in the beam and choose a metal whose work function φ is below the light’s energy (400 nm = 3.1 eV). The electron leaves the lit face, straight out.",
+      "source": {
+        "x": 80,
+        "y": 300,
+        "ang": 0,
+        "speed": 300,
+        "type": "g",
+        "nm": 400
+      },
+      "goal": {
+        "x": 330,
+        "y": 90,
+        "r": 32,
+        "need": "e"
+      },
+      "fixed": [],
+      "limits": {
+        "P": 1
+      }
+    },
+    {
+      "id": "threshold",
+      "name": "Threshold",
+      "brief": "Yellow light, 560 nm (2.2 eV). Below a metal’s threshold frequency nothing comes out, however bright the light is. Which metal still works? The electron always leaves back towards the light, so steer the slow electron round to the goal.",
+      "source": {
+        "x": 80,
+        "y": 300,
+        "ang": 0,
+        "speed": 300,
+        "type": "g",
+        "nm": 560
+      },
+      "goal": {
+        "x": 840,
+        "y": 110,
+        "r": 32,
+        "need": "e"
+      },
+      "fixed": [],
+      "limits": {
+        "P": 1,
+        "B": 1
+      }
+    },
+    {
+      "id": "energy-chain",
+      "name": "Energy chain",
+      "brief": "Light → electron → light. The plate gives the electron the light’s energy minus the metal’s work function φ, and the LED adds its band gap. The LED must glow blue (430–460 nm): which metal gives exactly that? Aim the electron at the LED’s legs.",
+      "source": {
+        "x": 80,
+        "y": 300,
+        "ang": 0,
+        "speed": 300,
+        "type": "g",
+        "nm": 400
+      },
+      "missions": [
+        {
+          "type": "light_led",
+          "min": 430,
+          "max": 460
+        }
+      ],
+      "fixed": [
+        {
+          "type": "L",
+          "x": 330,
+          "y": 200,
+          "r": 18,
+          "gap": 2
+        }
+      ],
+      "limits": {
+        "P": 1
+      }
+    },
+    {
+      "id": "magnetic-shield",
+      "name": "Magnetic shield",
+      "brief": "A strong magnetic field blocks the electron: it just curls up inside. Light has no charge, so it goes straight through. Turn the electron into light, then back into an electron on the far side.",
+      "source": {
+        "x": 80,
+        "y": 300,
+        "ang": 0,
+        "speed": 250,
+        "type": "e"
+      },
+      "goal": {
+        "x": 620,
+        "y": 130,
+        "r": 32,
+        "need": "e"
+      },
+      "fixed": [
+        {
+          "type": "B",
+          "x": 470,
+          "y": 300,
+          "r": 110,
+          "s": 2.5,
+          "dir": 1
+        },
+        {
+          "type": "W",
+          "x": 470,
+          "y": 95,
+          "w": 60,
+          "h": 190
+        },
+        {
+          "type": "W",
+          "x": 470,
+          "y": 505,
+          "w": 60,
+          "h": 190
+        }
+      ],
+      "limits": {
+        "L": 1,
+        "P": 1
+      }
+    },
+    {
+      "id": "leaky-wall",
+      "name": "Leaky wall",
+      "brief": "Tiny particles also behave like waves, and waves can leak through a thin wall. The faster the electron, the further it leaks. Speed it up until the wall glows.",
+      "source": {
+        "x": 80,
+        "y": 300,
+        "ang": 0,
+        "speed": 100,
+        "type": "e"
+      },
+      "goal": {
+        "x": 860,
+        "y": 300,
+        "r": 30,
+        "need": "e"
+      },
+      "fixed": [
+        {
+          "type": "W",
+          "x": 560,
+          "y": 300,
+          "w": 10,
+          "h": 600,
+          "v0": 8
+        }
+      ],
+      "limits": {
+        "A": 1
+      }
+    },
+    {
+      "id": "heavy-and-light",
+      "name": "Heavy and light",
+      "brief": "The same thin wall lets the light electron leak through but stops the proton, which is six times heavier. One goal is behind the wall; the proton must find another way.",
+      "source": {
+        "x": 80,
+        "y": 300,
+        "ang": 0,
+        "speed": 250,
+        "type": "n"
+      },
+      "missions": [
+        {
+          "type": "reach",
+          "x": 880,
+          "y": 510,
+          "r": 32,
+          "need": "e"
+        },
+        {
+          "type": "reach",
+          "x": 520,
+          "y": 80,
+          "r": 32,
+          "need": "p"
+        }
+      ],
+      "fixed": [
+        {
+          "type": "W",
+          "x": 640,
+          "y": 300,
+          "w": 10,
+          "h": 600,
+          "v0": 6
+        }
+      ],
+      "limits": {
+        "D": 1,
+        "B": 1
+      }
+    },
+    {
+      "id": "photo-tunnel",
+      "name": "Photo tunnel",
+      "brief": "Knock an electron out with light and send it up through the thin ceiling. Only the motion straight into the wall counts, and the metal decides how fast the electron is.",
+      "source": {
+        "x": 80,
+        "y": 400,
+        "ang": 0,
+        "speed": 300,
+        "type": "g",
+        "nm": 450
+      },
+      "goal": {
+        "x": 360,
+        "y": 110,
+        "r": 32,
+        "need": "e"
+      },
+      "fixed": [
+        {
+          "type": "W",
+          "x": 480,
+          "y": 240,
+          "w": 960,
+          "h": 15,
+          "v0": 3
+        }
+      ],
+      "limits": {
+        "P": 1
+      }
+    },
+    {
+      "id": "planet-maker",
+      "name": "Planet maker",
+      "brief": "Final test: make the electron circle the chamber three times, like a tiny planet, and get the proton to its goal. A neutron flies into a field without bending; if it splits inside, both halves start circling, but the heavy proton swings round in a much wider circle than the electron.",
+      "source": {
+        "x": 80,
+        "y": 300,
+        "ang": 0,
+        "speed": 250,
+        "type": "n"
+      },
+      "missions": [
+        {
+          "type": "orbit",
+          "x": 470,
+          "y": 300,
+          "r": 120,
+          "need": "e",
+          "turns": 3,
+          "gamma": 0.15
+        },
+        {
+          "type": "reach",
+          "x": 870,
+          "y": 110,
+          "r": 32,
+          "need": "p"
+        }
+      ],
+      "fixed": [],
+      "limits": {
+        "D": 1,
+        "B": 2
+      }
+    }
+  ]
+}
