@@ -81,7 +81,7 @@ const TIP={
   B:'Bends charged particles; neutrons go straight.',E:'Pushes charged particles towards the opposite plate.',
   C:'Negative rings: speed up protons, slow electrons.',A:'Positive rings: speed up electrons, slow protons.',
   T:'Traps slow electrons, pushes protons away.',V:'Fictional part: switches the particle type.',
-  D:'A neutron splits into a proton and an electron.',R:'Keeps making electron-hole pairs that drift around.',
+  D:'A neutron splits into a proton and an electron, somewhere along its path inside.',R:'Keeps making electron-hole pairs that drift around.',
   L:'Ideal LED: an electron that enters switches it on. Ideal means no energy is lost as heat, so the glow colour depends on band gap + the electron\u2019s kinetic energy: a faster electron gives bluer light. The LED shows light; it does not send a beam.',
   P:'Light below the threshold frequency ejects nothing, however bright. Above it, the extra energy becomes the electron\u2019s speed.',
   W:'Tiny particles also behave like waves, and waves can leak through a thin wall.'
@@ -209,7 +209,7 @@ const DESC={
   A:'Anode rings (positive). They pull negative charge along: electrons speed up, protons slow down. A particle slowed to a stop is caught.',
   T:'A positive ion core. Slow electrons are trapped, protons are pushed away and neutrons ignore it.',
   V:'Fictional part (not real physics): it simply switches the particle to another type. Momentum is kept, so a heavier particle comes out slower.',
-  D:'A neutron that enters splits into a proton and an electron. Charge in = charge out: 0 = (+1) + (\u22121). The electron is always thrown out sideways, so it always bends; how much depends only on the neutron\u2019s speed (a faster neutron bends it less). The dashed line shows where it will go. Protons and electrons pass through.',
+  D:'A neutron that enters splits into a proton and an electron. Charge in = charge out: 0 = (+1) + (\u22121). The electron is always thrown out sideways, so it always bends; how much depends only on the neutron\u2019s speed (a faster neutron bends it less). Where it splits is random: any point on the neutron\u2019s path inside the circle is equally likely, so it can split at a different place each run. A smaller circle makes the split point more certain. Protons and electrons pass through.',
   L:'Ideal LED: an electron that enters switches it on. Ideal means no energy is lost as heat, so the glow colour depends on band gap + the electron\u2019s kinetic energy: a faster electron gives bluer light. The LED shows light; it does not send a beam.',
   P:'A metal plate. Light that hits it may knock out an electron (the photoelectric effect). Light below the threshold frequency ejects nothing, however bright. Above it, the extra energy becomes the electron\u2019s speed.',
   reach:'A goal. The mission object is reached when the right kind of particle gets inside.',
@@ -316,7 +316,8 @@ function trapThreshold(it){
    Each has a role, used for drawing: "main" particles (the kinds the mission is about) are bright, extras are faded.
    Missions: every objective latches once satisfied; the run is won when all are satisfied.
    It fails on timeout, or when no particles are left while an objective is still open.
-   Particles that leave the board are simply removed. Everything is deterministic: no randomness in a run. */
+   Particles that leave the board are simply removed. Everything is deterministic except where a neutron splits
+   inside a decay region, which is random along its path (like real radioactive decay). */
 function rngInit(){let a=SEED>>>0;return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 function wl2rgb(w){
   if(w<400)return'#d7b8ff'; // ultraviolet: invisible, shown as pale violet
@@ -528,13 +529,27 @@ function applyDecay(p){
     if(ins&&!p.inD.has(it)){
       p.inD.add(it);
       if(p.type!=='n')continue; // protons and electrons pass through
-      if(sim.decayHits&&!sim.decayHits.has(it))sim.decayHits.set(it,{x:p.x,y:p.y,vx:p.vx,vy:p.vy}); // for the preview line
-      const phi=decayPhi(it),vn=Math.hypot(p.vx,p.vy),out=decayProducts(p.vx,p.vy,phi),wasMain=p.role==='main';
-      p.vx=out.p.vx;p.vy=out.p.vy;setType(p,'p');if(wasMain)p.role='main'; // the proton carries on as the main particle
-      const e=makeParticle('e',p.x,p.y,out.e.vx,out.e.vy,roleFor('e'));e.inD.add(it);sim.parts.push(e);
-      sim.lastDecay={phi,theta:out.theta,vn};
-    }else if(!ins)p.inD.delete(it);
+      if(sim.decayHits&&!sim.decayHits.has(it))sim.decayHits.set(it,{x:p.x,y:p.y,vx:p.vx,vy:p.vy}); // for the centre glyph
+      // a neutron flies straight, so its path inside the circle is a chord; it splits at a random point on that chord,
+      // every point equally likely, so each run it may split somewhere else
+      const sp=Math.hypot(p.vx,p.vy);
+      if(sp>0){
+        const ux=p.vx/sp,uy=p.vy/sp,dx=p.x-it.x,dy=p.y-it.y,b=ux*dx+uy*dy,c=dx*dx+dy*dy-it.r*it.r;
+        const chord=Math.max(0,-b+Math.sqrt(Math.max(0,b*b-c)));
+        p.decayAt={it,x0:p.x,y0:p.y,d:Math.random()*chord};
+      }
+    }
+    const g=p.decayAt;
+    if(p.type==='n'&&g&&g.it===it&&(!ins||Math.hypot(p.x-g.x0,p.y-g.y0)>=g.d)){p.decayAt=null;splitNeutron(p,it)}
+    else if(!ins)p.inD.delete(it);
   }
+}
+/* n -> p + e at the neutron's current position */
+function splitNeutron(p,it){
+  const phi=decayPhi(it),vn=Math.hypot(p.vx,p.vy),out=decayProducts(p.vx,p.vy,phi),wasMain=p.role==='main';
+  p.vx=out.p.vx;p.vy=out.p.vy;setType(p,'p');if(wasMain)p.role='main'; // the proton carries on as the main particle
+  const e=makeParticle('e',p.x,p.y,out.e.vx,out.e.vy,roleFor('e'));e.inD.add(it);sim.parts.push(e);
+  sim.lastDecay={phi,theta:out.theta,vn};
 }
 /* where neutrons will enter each decay region, from a hidden run of the current layout (for the dashed preview) */
 let decayPreview={key:'',at:0,hits:new Map()};
