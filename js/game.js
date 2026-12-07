@@ -62,7 +62,7 @@ function loadLevel(i){
   if(level)layouts[L]=items.filter(x=>!x.fixed);
   L=i;level=normMissions(clone(LEVELS[i])); // old single goals become one objective
   items=level.fixed.map(f=>Object.assign({ang:0,s:1},PART[f.type].def,f,{fixed:true})).concat(layouts[i]||[]);
-  sel=null;selSrc=false;reset();refreshUI();buildObjectives();
+  sel=null;selSrc=false;reset();refreshUI();syncSandboxTargets();buildObjectives();
 }
 /* mission checklist (top of the board): an icon per objective and a tick once it is done */
 let objSig='';
@@ -73,13 +73,15 @@ function buildObjectives(){
     const st=[0,.25,.5,.75,1].map(f=>wl2rgb(o.min+(o.max-o.min)*f)).join(',');
     return`<i class="band" style="background:linear-gradient(90deg,${st})"></i><small>${o.min}\u2013${o.max} nm</small>`;
   };
-  box.innerHTML=level.missions.map((o,i)=>`<div class="obj" data-i="${i}"><img src="${asset(`assets/parts/${ICON[o.type]}.svg`)}" alt=""><span>${o.type==='light_led'&&o.min!=null?'Make an LED glow':objLabel(o)}</span>${strip(o)}<b class="ok">\u2713</b></div>`).join('');
+  // an achievement board: one star per goal, lit gold once it is done
+  box.innerHTML='<div class="bh">Goals</div>'+level.missions.map((o,i)=>`<div class="obj" data-i="${i}"><b class="star">\u2605</b><span>${o.type==='light_led'&&o.min!=null?'Make an LED glow':objLabel(o)}</span>${strip(o)}</div>`).join('');
   box.style.display=level.missions.length?'':'none';
 }
 function updateObjectives(){
   const sig=sim?sim.obj.map(o=>o.done?1:0).join(''):'';
   if(sig===objSig)return;objSig=sig;
   $('objs').querySelectorAll('.obj').forEach((d,i)=>d.classList.toggle('done',!!(sim&&sim.obj[i]&&sim.obj[i].done)));
+  const all=sim&&sim.obj.length&&sim.obj.every(o=>o.done);$('objs').classList.toggle('all',!!all);
 }
 function setMsg(t,c){const m=$('msg');m.textContent=t;m.className=t?c:''}
 const ICONS={
@@ -93,7 +95,7 @@ function updateButtons(){
   $('game').classList.toggle('running',!!sim);
 }
 function refreshUI(){
-  $('lvlname').textContent=levelTitle(L)+(TEST?'  (editor test)':'');$('lvlbrief').innerHTML=withNuc(level.brief);
+  $('lvlname').textContent=levelTitle(L)+(TEST?'  (editor test)':''); // the level brief is no longer shown; the goals board says what to do
   const bar=$('equip');bar.innerHTML='';$('tilelbl').classList.remove('show');
   const types=PALETTE.filter(t=>limit(t));
   for(const t of types){
@@ -106,18 +108,37 @@ function refreshUI(){
     b.onmouseleave=()=>$('tilelbl').classList.remove('show');
     bar.appendChild(b);
   }
-  if(!types.length)bar.innerHTML='<div class="none">No parts in this level</div>';
+  if(level.sandbox){ // the Sandbox can also place targets to aim at
+    bar.insertAdjacentHTML('beforeend','<div class="sep">Targets</div>');
+    for(const t of SANDBOX_TARGETS){
+      const b=document.createElement('button');b.className='tile target';b.title=TIP[t]||'';
+      b.innerHTML=`<img src="${asset(`assets/parts/${ICON[t]}.svg`)}" alt=""><span class="cnt">∞</span><span class="lbl">${PART[t].name}</span>`;
+      b.disabled=!!sim;b.onclick=()=>addItem(t);
+      b.onmouseenter=()=>{const r=b.getBoundingClientRect(),l=$('tilelbl');l.textContent=PART[t].name;l.style.left=(r.left-10)+'px';l.style.top=(r.top+r.height/2)+'px';l.classList.add('show')};
+      b.onmouseleave=()=>$('tilelbl').classList.remove('show');
+      bar.appendChild(b);
+    }
+  }
+  if(!types.length&&!level.sandbox)bar.innerHTML='<div class="none">No parts in this level</div>';
   rebuildProps();
 }
 $('equip').addEventListener('scroll',()=>$('tilelbl').classList.remove('show'),{passive:true});
+/* Sandbox targets (a goal, an orbit chamber) are placed like parts; they become the Sandbox's goals */
+const SANDBOX_TARGETS=['reach','orbit'];
+function syncSandboxTargets(){
+  if(!level.sandbox)return;
+  level.missions=items.filter(i=>SANDBOX_TARGETS.includes(i.type));level.goal=level.missions.find(o=>o.type==='reach')||null;
+  buildObjectives();
+}
 function addItem(t){
-  if(sim||used(t)>=limit(t))return;
-  const it=Object.assign({type:t,x:W/2,y:H/2,ang:0},clone(PART[t].def));
-  items.push(it);sel=it;selSrc=false;refreshUI();
+  const target=SANDBOX_TARGETS.includes(t);
+  if(sim||(!target&&used(t)>=limit(t))||(target&&!level.sandbox))return;
+  const it=Object.assign({type:t,x:W/2,y:H/2,ang:0},clone(PART[t].def),target&&t==='reach'?{need:'any'}:{});
+  items.push(it);sel=it;selSrc=false;syncSandboxTargets();refreshUI();
 }
 function removeSel(){
   if(sim||!sel||sel.fixed)return;
-  items=items.filter(x=>x!==sel);sel=null;refreshUI();
+  items=items.filter(x=>x!==sel);sel=null;syncSandboxTargets();refreshUI();
 }
 /* the settings panel opens when a placed part (or the sandbox source) is selected */
 function rebuildProps(){
@@ -136,7 +157,7 @@ function rebuildProps(){
   if(!sel||sel.fixed){panelOpen=false;panel.classList.remove('open');return}
   const it=sel;
   box.insertAdjacentHTML('beforeend',`<div class="ph"><img src="${asset(`assets/parts/${ICON[it.type]}.svg`)}" alt=""><h2>${PART[it.type].name}</h2></div><p class="desc">${DESC[it.type]}</p>`);
-  PANEL[it.type](box,it);
+  (PANEL[it.type]||OBJPANEL[it.type])(box,it); // sandbox targets use the objective settings
   if(sim)box.querySelectorAll('input,button').forEach(e=>e.disabled=true);
   panelOpen=true;panel.classList.add('open');
 }
@@ -410,10 +431,6 @@ cv.addEventListener('pointerdown',e=>{
       if(changed)rebuildProps();
       return;
     }
-  }
-  if(level.sandbox&&level.goal){
-    const g=level.goal;
-    if(Math.hypot(m.x-g.x,m.y-g.y)<g.r){sel=null;drag={mode:'move',o:g,dx:g.x-m.x,dy:g.y-m.y};rebuildProps();cv.setPointerCapture(e.pointerId);return}
   }
   sel=null;rebuildProps(); // clicking empty board closes the panel
 });
