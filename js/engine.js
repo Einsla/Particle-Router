@@ -1222,7 +1222,8 @@ function drawGoal(g){
     ctx.save();ctx.setLineDash([5,5]);ctx.strokeStyle='#ffd65a';ctx.globalAlpha=.45;ctx.lineWidth=1.5;
     ctx.beginPath();ctx.arc(g.x,g.y,g.r+6,0,7);ctx.stroke();ctx.restore();
     drawBlackHole(ctx,g.x,g.y,g.r,t);
-    ctx.fillStyle='#d7dde5';drawRich(['any particle or light',g.minSpeed?'   \u2265'+g.minSpeed:''],g.x,g.y+g.r+20,11,'center');
+    ctx.fillStyle='#d7dde5';drawRich(['any particle or light'],g.x,g.y+g.r+20,11,'center');
+    if(g.minSpeed)drawSpeedBadge(g.x+g.r+18,g.y-g.r-4,g.minSpeed);
     return;
   }
   // faint catch ring in the required particle's colour
@@ -1232,7 +1233,23 @@ function drawGoal(g){
   if(need==='e')drawCRO(ctx,g.x,g.y,g.r*2.3,t,scopeScreen);
   else if(need==='n'){drawIsotope(ctx,g.x,g.y,1,t,1.4);label='U'}
   else{drawAlpha(ctx,g.x,g.y,1,t);label='alpha'}
-  const parts=[];if(label)parts.push({k:label});if(g.minSpeed)parts.push((label?'   ':'')+'≥'+g.minSpeed);
-  ctx.fillStyle='#d7dde5';if(parts.length)drawRich(parts,g.x,g.y+g.r+20,11,'center');
+  if(label){ctx.fillStyle='#d7dde5';drawRich([{k:label}],g.x,g.y+g.r+20,11,'center')}
+  if(g.minSpeed)drawSpeedBadge(g.x+(need==='e'?g.r*1.25:g.r)+18,g.y-(need==='e'?g.r*0.9:g.r)-4,g.minSpeed);
+}
+/* minimum-speed badge: a small speedometer with the needle near the top, and the speed needed (px/s) under it */
+function drawSpeedBadge(x,y,v){
+  const t=performance.now()/1000,r=13;
+  ctx.save();
+  ctx.fillStyle='rgba(13,17,23,.88)';ctx.strokeStyle='#ffb347';ctx.lineWidth=1.8;
+  ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();ctx.stroke();
+  ctx.lineWidth=2.2;ctx.lineCap='round'; // dial: green to red arc
+  const a0=Math.PI*0.8,a1=Math.PI*2.2,seg=[['#2ea043',a0,a0+(a1-a0)*.45],['#ffd65a',a0+(a1-a0)*.45,a0+(a1-a0)*.75],['#ff6b6b',a0+(a1-a0)*.75,a1]];
+  for(const[c,s,e]of seg){ctx.strokeStyle=c;ctx.beginPath();ctx.arc(x,y+1.5,r-4.5,s,e);ctx.stroke()}
+  const na=a0+(a1-a0)*(0.8+0.04*Math.sin(t*6)); // needle near the top, trembling a little
+  ctx.strokeStyle='#ffffff';ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(x,y+1.5);ctx.lineTo(x+Math.cos(na)*(r-5),y+1.5+Math.sin(na)*(r-5));ctx.stroke();
+  ctx.fillStyle='#ffffff';ctx.beginPath();ctx.arc(x,y+1.5,1.8,0,7);ctx.fill();
+  ctx.font='bold 10px system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='top';
+  ctx.lineWidth=3;ctx.strokeStyle='rgba(13,17,23,.9)';ctx.strokeText('\u2265'+v,x,y+r+3);ctx.fillStyle='#ffb347';ctx.fillText('\u2265'+v,x,y+r+3);
+  ctx.restore();
 }
 

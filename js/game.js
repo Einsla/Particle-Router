@@ -66,6 +66,7 @@ function loadLevel(i){
 }
 /* mission checklist (top of the board): an icon per objective and a tick once it is done */
 let objSig='';
+const SPEED_ICON='<svg viewBox="0 0 24 24" width="16" height="16"><circle cx="12" cy="12" r="10.5" fill="#0d1117" stroke="#ffb347" stroke-width="1.8"/><path d="M5.6 15.5A7 7 0 0 1 9 6.2" fill="none" stroke="#2ea043" stroke-width="2.2" stroke-linecap="round"/><path d="M9 6.2A7 7 0 0 1 15 6.2" fill="none" stroke="#ffd65a" stroke-width="2.2" stroke-linecap="round"/><path d="M15 6.2A7 7 0 0 1 18.4 15.5" fill="none" stroke="#ff6b6b" stroke-width="2.2" stroke-linecap="round"/><path d="M12 13L16.5 7.5" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="13" r="1.6" fill="#fff"/></svg>';
 function buildObjectives(){
   const box=$('objs');objSig='';
   const strip=o=>{ // colour band of a "light an LED" objective, drawn like the light detector's strip
@@ -74,7 +75,9 @@ function buildObjectives(){
     return`<i class="band" style="background:linear-gradient(90deg,${st})"></i><small>${o.min}\u2013${o.max} nm</small>`;
   };
   // an achievement board: one star per goal, lit gold once it is done
-  box.innerHTML='<div class="bh">Goals</div>'+level.missions.map((o,i)=>`<div class="obj" data-i="${i}"><b class="star">\u2605</b><span>${o.type==='light_led'&&o.min!=null?'Make an LED glow':objLabel(o)}</span>${strip(o)}</div>`).join('');
+  const speed=o=>o.type==='reach'&&o.minSpeed?`<i class="spd" title="Must arrive at least this fast">${SPEED_ICON}</i><small>\u2265 ${o.minSpeed}</small>`:'';
+  const text=o=>o.type==='light_led'&&o.min!=null?'Make an LED glow':o.type==='reach'&&o.minSpeed?objLabel(Object.assign({},o,{minSpeed:0})):objLabel(o);
+  box.innerHTML='<div class="bh">Goals</div>'+level.missions.map((o,i)=>`<div class="obj" data-i="${i}"><b class="star">\u2605</b><span>${text(o)}</span>${strip(o)}${speed(o)}</div>`).join('');
   box.style.display=level.missions.length?'':'none';
 }
 function updateObjectives(){
