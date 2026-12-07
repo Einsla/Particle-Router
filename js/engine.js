@@ -202,6 +202,13 @@ function resizeDrag(it,hd,m,st){
 }
 
 /* ---------- 3b. shared panel controls (part descriptions and settings widgets) ---------- */
+/* which particles each part acts on (shown as icons in the settings panel): e electron, p proton, n neutron, g light */
+const AFFECTS={B:'ep',E:'ep',C:'ep',A:'ep',T:'ep',V:'epn',D:'n',L:'e',P:'g',R:'ep',W:'epng'};
+const PARTICLE={e:['electron','Electron'],p:['proton','Proton'],n:['neutron','Neutron'],g:['light','Light']};
+function affectsHTML(t){
+  const a=AFFECTS[t];if(!a)return'';
+  return`<div class="aff"><span>Affects</span><div>${[...a].map(k=>`<span class="chip c${k}" title="${PARTICLE[k][1]}"><img src="${asset(`assets/particles/${PARTICLE[k][0]}.svg`)}" alt="${PARTICLE[k][1]}"><small>${PARTICLE[k][1]}</small></span>`).join('')}</div></div>`;
+}
 const DESC={
   B:'A magnetic field. Charged particles curve inside it without changing speed; neutrons pass straight through.',
   E:'Two charged plates. Charged particles are pushed towards the opposite plate, and touching a plate absorbs them.',

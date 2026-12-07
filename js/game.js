@@ -140,7 +140,7 @@ function rebuildProps(){
   }
   if(!sel||sel.fixed){panelOpen=false;panel.classList.remove('open');return}
   const it=sel;
-  box.insertAdjacentHTML('beforeend',`<div class="ph"><img src="${asset(`assets/parts/${ICON[it.type]}.svg`)}" alt=""><h2>${PART[it.type].name}</h2></div><p class="desc">${DESC[it.type]}</p>`);
+  box.insertAdjacentHTML('beforeend',`<div class="ph"><img src="${asset(`assets/parts/${ICON[it.type]}.svg`)}" alt=""><h2>${PART[it.type].name}</h2></div><p class="desc">${DESC[it.type]}</p>${affectsHTML(it.type)}`);
   PANEL[it.type](box,it);
   if(sim)box.querySelectorAll('input,button').forEach(e=>e.disabled=true);
   panelOpen=true;panel.classList.add('open');
