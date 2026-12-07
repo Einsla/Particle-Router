@@ -212,7 +212,7 @@ const DESC={
   D:'A neutron that enters splits into a proton and an electron. Charge in = charge out: 0 = (+1) + (\u22121). The electron is always thrown out sideways, so it always bends; how much depends only on the neutron\u2019s speed (a faster neutron bends it less). Where it splits is random: any point on the neutron\u2019s path inside the circle is equally likely, so it can split at a different place each run. A smaller circle makes the split point more certain. Protons and electrons pass through.',
   L:'Ideal LED: an electron that enters switches it on. Ideal means no energy is lost as heat, so the glow colour depends on band gap + the electron\u2019s kinetic energy: a faster electron gives bluer light. The LED shows light; it does not send a beam.',
   P:'A metal plate. Light that hits it may knock out an electron (the photoelectric effect). Light below the threshold frequency ejects nothing, however bright. Above it, the extra energy becomes the electron\u2019s speed.',
-  reach:'A target. It is ticked when the chosen kind of particle gets inside (in the Sandbox you choose which).',
+  reach:'A goal. The mission object is reached when the right kind of particle gets inside.',
   detect_light:'A light detector. It catches light; light inside its colour band counts, other light is just absorbed.',
   orbit:'An orbit chamber. It has a little drag inside. Place a magnetic field over it so the particle circles round: count the turns.',
   R:'A crystal of atoms that keeps making electron–hole pairs, like a solar cell. An electron that meets a hole: both vanish and light comes out. Ideal crystal, no heat lost: light energy = band gap + the electron’s kinetic energy, so a faster electron gives bluer light. A proton that meets an electron absorbs it and becomes a neutron.'
@@ -937,7 +937,6 @@ function drawMissions(){
   });
 }
 function drawItem(it){
-  if(it.type==='reach'||it.type==='orbit')return; // sandbox targets live in items but are drawn with the mission objects
   if(it.type==='E'){drawCap(it);return}
   if(it.type==='V'){drawConverter(it);return}
   if(it.type==='D'){drawDecay(it);return}

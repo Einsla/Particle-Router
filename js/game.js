@@ -62,7 +62,7 @@ function loadLevel(i){
   if(level)layouts[L]=items.filter(x=>!x.fixed);
   L=i;level=normMissions(clone(LEVELS[i])); // old single goals become one objective
   items=level.fixed.map(f=>Object.assign({ang:0,s:1},PART[f.type].def,f,{fixed:true})).concat(layouts[i]||[]);
-  sel=null;selSrc=false;reset();refreshUI();syncSandboxTargets();buildObjectives();
+  sel=null;selSrc=false;reset();refreshUI();buildObjectives();
 }
 /* mission checklist (top of the board): an icon per objective and a tick once it is done */
 let objSig='';
@@ -111,37 +111,18 @@ function refreshUI(){
     b.onmouseleave=()=>$('tilelbl').classList.remove('show');
     bar.appendChild(b);
   }
-  if(level.sandbox){ // the Sandbox can also place targets to aim at
-    bar.insertAdjacentHTML('beforeend','<div class="sep">Targets</div>');
-    for(const t of SANDBOX_TARGETS){
-      const b=document.createElement('button');b.className='tile target';b.title=TIP[t]||'';
-      b.innerHTML=`<img src="${asset(`assets/parts/${ICON[t]}.svg`)}" alt=""><span class="cnt">∞</span><span class="lbl">${PART[t].name}</span>`;
-      b.disabled=!!sim;b.onclick=()=>addItem(t);
-      b.onmouseenter=()=>{const r=b.getBoundingClientRect(),l=$('tilelbl');l.textContent=PART[t].name;l.style.left=(r.left-10)+'px';l.style.top=(r.top+r.height/2)+'px';l.classList.add('show')};
-      b.onmouseleave=()=>$('tilelbl').classList.remove('show');
-      bar.appendChild(b);
-    }
-  }
-  if(!types.length&&!level.sandbox)bar.innerHTML='<div class="none">No parts in this level</div>';
+  if(!types.length)bar.innerHTML='<div class="none">No parts in this level</div>';
   rebuildProps();
 }
 $('equip').addEventListener('scroll',()=>$('tilelbl').classList.remove('show'),{passive:true});
-/* Sandbox targets (a goal, an orbit chamber) are placed like parts; they become the Sandbox's goals */
-const SANDBOX_TARGETS=['reach','orbit'];
-function syncSandboxTargets(){
-  if(!level.sandbox)return;
-  level.missions=items.filter(i=>SANDBOX_TARGETS.includes(i.type));level.goal=level.missions.find(o=>o.type==='reach')||null;
-  buildObjectives();
-}
 function addItem(t){
-  const target=SANDBOX_TARGETS.includes(t);
-  if(sim||(!target&&used(t)>=limit(t))||(target&&!level.sandbox))return;
-  const it=Object.assign({type:t,x:W/2,y:H/2,ang:0},clone(PART[t].def),target&&t==='reach'?{need:'any'}:{});
-  items.push(it);sel=it;selSrc=false;syncSandboxTargets();refreshUI();
+  if(sim||used(t)>=limit(t))return;
+  const it=Object.assign({type:t,x:W/2,y:H/2,ang:0},clone(PART[t].def));
+  items.push(it);sel=it;selSrc=false;refreshUI();
 }
 function removeSel(){
   if(sim||!sel||sel.fixed)return;
-  items=items.filter(x=>x!==sel);sel=null;syncSandboxTargets();refreshUI();
+  items=items.filter(x=>x!==sel);sel=null;refreshUI();
 }
 /* the settings panel opens when a placed part (or the sandbox source) is selected */
 function rebuildProps(){
@@ -160,7 +141,7 @@ function rebuildProps(){
   if(!sel||sel.fixed){panelOpen=false;panel.classList.remove('open');return}
   const it=sel;
   box.insertAdjacentHTML('beforeend',`<div class="ph"><img src="${asset(`assets/parts/${ICON[it.type]}.svg`)}" alt=""><h2>${PART[it.type].name}</h2></div><p class="desc">${DESC[it.type]}</p>`);
-  (PANEL[it.type]||OBJPANEL[it.type])(box,it); // sandbox targets use the objective settings
+  PANEL[it.type](box,it);
   if(sim)box.querySelectorAll('input,button').forEach(e=>e.disabled=true);
   panelOpen=true;panel.classList.add('open');
 }
